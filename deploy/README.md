@@ -1,3 +1,34 @@
 # Deployment
 
 Docker Compose files, the Jenkins pipeline, monitoring settings and scripts. Everything runs on one PC, in groups that start separately.
+
+## Core group
+
+`compose.core.yml` starts PostgreSQL and Kafka. The services and the web app join it when they are written.
+
+Run these from the repository's main folder. On Windows, use Git Bash for the scripts.
+
+```sh
+sh deploy/scripts/init-env.sh       # once: creates .env with random passwords
+docker compose --env-file .env -f deploy/compose.core.yml up -d --wait
+sh deploy/scripts/check-core.sh     # checks logins, databases and Kafka
+docker compose --env-file .env -f deploy/compose.core.yml down
+```
+
+`down` keeps the data. Adding `-v` **deletes all of it**.
+
+| | From this PC | From another container |
+|---|---|---|
+| PostgreSQL | `localhost:5433` | `postgres:5432` |
+| Kafka | `localhost:29092` | `kafka:9092` |
+
+Neither can be reached from other computers.
+
+| Database and login | Password in `.env` |
+|---|---|
+| `identity` | `IDENTITY_DB_PASSWORD` |
+| `capital` | `CAPITAL_DB_PASSWORD` |
+| `operations` | `OPERATIONS_DB_PASSWORD` |
+| `prediction` | `PREDICTION_DB_PASSWORD` |
+
+Each login can open only its own database. The databases, logins and passwords are created on the first start only. Changing a password in `.env` later does not change it in PostgreSQL.
