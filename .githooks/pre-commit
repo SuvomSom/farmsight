@@ -1,0 +1,24 @@
+#!/bin/sh
+# Runs before each commit. Turn it on once per clone:
+#   git config core.hooksPath .githooks
+set -eu
+
+fail() {
+    echo "Commit blocked: $1" >&2
+    exit 1
+}
+
+# This repository is public, so a commit must not reveal a personal email address.
+for ident in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+    email=$(git var "$ident" | sed 's/^.*<\(.*\)>.*$/\1/')
+    case "$email" in
+        *@users.noreply.github.com) ;;
+        *) fail "use your GitHub noreply address: git config user.email <id>+<name>@users.noreply.github.com" ;;
+    esac
+done
+
+# The path can be set for one clone: git config farmsight.gitleaks <path>
+gitleaks=$(git config --get farmsight.gitleaks || command -v gitleaks || true)
+[ -n "$gitleaks" ] || fail "Gitleaks is not installed. See README.md."
+
+"$gitleaks" git --pre-commit --staged --redact --no-banner --verbose || fail "Gitleaks found a possible secret."

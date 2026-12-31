@@ -1,0 +1,13 @@
+title = "FarmSight secret scan"
+
+# Start from every rule that ships with Gitleaks.
+[extend]
+useDefault = true
+
+# A made-up format, used only to prove that the scan blocks a commit.
+# It is not the format of any real provider.
+[[rules]]
+id = "farmsight-fake-secret"
+description = "Fake secret used to test the pipeline"
+regex = '''FARMSIGHT-FAKE-SECRET-[A-Z0-9]{16}'''
+keywords = ["farmsight-fake-secret"]

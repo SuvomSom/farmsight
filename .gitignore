@@ -1,0 +1,51 @@
+# Real settings and keys. Only .env.example is committed.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Memory dumps and recordings can contain passwords.
+*.hprof
+*.jfr
+*.dmp
+core
+core.[0-9]*
+
+# Java
+target/
+*.class
+hs_err_pid*.log
+replay_pid*.log
+
+# Web
+node_modules/
+.next/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+
+# Reports and logs
+/report/
+*.log
+logs/
+
+# Editors and systems
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.DS_Store
+Thumbs.db
