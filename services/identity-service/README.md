@@ -1,0 +1,60 @@
+# Identity service
+
+Knows who everyone is: sign-up with approval, roles, sign-in, profiles and password reset. It has its own database, `identity`.
+
+## Run it on a PC
+
+Start the core group first (see [deploy](../../deploy/README.md)). Then, from the repository's main folder:
+
+```sh
+./mvnw -pl services/identity-service -am spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+It answers on `http://localhost:8081`. Emails arrive in the test mailbox at `http://localhost:8025`. To send real ones, add the mail lines from `.env.example` to `.env`.
+
+## Addresses
+
+| Address | What it does | Who |
+|---|---|---|
+| `POST /auth/sign-up` | Apply for an account and a role | Anyone |
+| `POST /auth/sign-in` | Get a token | Anyone with an active account |
+| `POST /auth/renew` | Exchange a working token for a newer one | Signed in |
+| `POST /auth/password-reset` | Ask for a code by email | Anyone |
+| `POST /auth/password-reset/confirm` | Set a new password with the code | Anyone with the code |
+| `GET`, `PUT /users/me` | See or change one's own profile | Signed in |
+| `GET`, `PUT /users/me/photo` | See or replace one's own photo | Signed in |
+| `GET /users?status=PENDING` | List users | Super Admin |
+| `POST /users/{id}/approve`, `reject`, `block`, `unblock` | Decide about an account | Super Admin |
+| `PUT /users/{id}/role` | Give another role | Super Admin |
+
+Every other address is closed. An error has a `code` for the screens, such as `ACCOUNT_PENDING`, and a readable `detail`.
+
+## Status of an account
+
+```
+sign-up --> PENDING --approve--> ACTIVE --block----> BLOCKED
+               |                 ACTIVE <--unblock-- BLOCKED
+               +--reject---> REJECTED
+```
+
+- Nobody can apply to be a Super Admin. The form and the database both refuse it.
+- The last active Super Admin can't be blocked or given another role. The rows are locked first, so this holds even when two of them block each other at the same moment.
+
+## Tokens
+
+- A token is signed with a private key that only this service has. The other services use the public key, which can check a token but can't make one.
+- It works for 15 minutes. The web app renews it while the user is active, up to 12 hours after sign-in.
+- It holds the user ID, farm ID and role, and nothing private.
+- This service looks the user up on every request, so blocking, a new role or a new password work here at once. **Another service that only checks the signature would notice up to 15 minutes later.**
+
+## Passwords and codes
+
+- A password has at least 10 characters and doesn't contain the username. Only its bcrypt hash is saved.
+- A reset code has 8 digits, works once and for 10 minutes, allows 5 wrong guesses, and can be requested 3 times an hour. Only its hash is saved.
+- An unknown user gets the same answer as a wrong password, and asking for a code never tells whether the address has an account. Sign-up does say when a username or email is taken.
+- A new email address needs the password, because reset codes go there.
+
+## Not here yet
+
+- Nothing limits how often someone can try to sign in. The gateway will.
+- The first Super Admin is created during setup, in the next step.

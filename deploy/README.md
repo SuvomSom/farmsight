@@ -4,12 +4,12 @@ Docker Compose files, the Jenkins pipeline, monitoring settings and scripts. Eve
 
 ## Core group
 
-`compose.core.yml` starts PostgreSQL and Kafka. The services and the web app join it when they are written.
+`compose.core.yml` starts PostgreSQL, Kafka and Mailpit, a test mailbox that catches every email and delivers none. The services and the web app join it when they are written.
 
 Run these from the repository's main folder. On Windows, use Git Bash for the scripts.
 
 ```sh
-sh deploy/scripts/init-env.sh       # once: creates .env with random passwords
+sh deploy/scripts/init-env.sh       # once: creates .env and the token keys
 docker compose --env-file .env -f deploy/compose.core.yml up -d --wait
 sh deploy/scripts/check-core.sh     # checks logins, databases and Kafka
 docker compose --env-file .env -f deploy/compose.core.yml down
@@ -21,8 +21,10 @@ docker compose --env-file .env -f deploy/compose.core.yml down
 |---|---|---|
 | PostgreSQL | `localhost:5433` | `postgres:5432` |
 | Kafka | `localhost:29092` | `kafka:9092` |
+| Mailpit, for sending | `localhost:1025` | `mailpit:1025` |
+| Mailpit, for reading | `http://localhost:8025` | |
 
-Neither can be reached from other computers.
+None of them can be reached from other computers.
 
 | Database and login | Password in `.env` |
 |---|---|

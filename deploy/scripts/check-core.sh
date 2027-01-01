@@ -14,7 +14,7 @@ fail() {
     exit 1
 }
 
-for service in postgres kafka; do
+for service in postgres kafka mailpit; do
     health=$(compose ps --format '{{.Health}}' "$service")
     [ "$health" = healthy ] || fail "$service is ${health:-not running}"
     echo "ok  $service is healthy"

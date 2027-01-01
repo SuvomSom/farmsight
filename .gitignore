@@ -7,6 +7,10 @@
 *.p12
 *.jks
 
+# Files made while running on a PC
+/secrets/
+/local-data/
+
 # Memory dumps and recordings can contain passwords.
 *.hprof
 *.jfr
