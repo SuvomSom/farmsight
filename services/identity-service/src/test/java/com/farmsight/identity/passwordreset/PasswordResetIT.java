@@ -5,8 +5,10 @@ import static org.awaitility.Awaitility.await;
 
 import com.farmsight.identity.support.ApiTest;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -78,21 +80,19 @@ class PasswordResetIT extends ApiTest {
   }
 
   @Test
-  void guessesAtTheSameMomentAreAllCounted() throws Exception {
+  void guessesAtTheSameMomentCantPassTheLimit() throws Exception {
     askForCode();
     var wrong = wrong(mailbox.waitForCode(emailOf(username)));
+    Callable<Integer> guess = () -> statusOf(confirm(wrong, NEW_PASSWORD));
 
-    simultaneously(
-        () -> statusOf(confirm(wrong, NEW_PASSWORD)),
-        () -> statusOf(confirm(wrong, NEW_PASSWORD)),
-        () -> statusOf(confirm(wrong, NEW_PASSWORD)),
-        () -> statusOf(confirm(wrong, NEW_PASSWORD)));
+    simultaneously(Collections.nCopies(12, guess));
 
+    // Only a guess that was compared with the code is counted.
     assertThat(
             jdbc.sql("SELECT failed_attempts FROM password_reset_codes")
                 .query(Integer.class)
                 .single())
-        .isEqualTo(4);
+        .isEqualTo(5);
   }
 
   @Test
