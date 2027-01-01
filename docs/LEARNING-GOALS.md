@@ -63,11 +63,11 @@ FarmSight is also a learning project. This page lists its 51 goals and links eac
 | 36 | Basic logging concepts | 1 | Written guide and the shared logging setup | Not started |
 | 37 | Different log types | 1 | Separate application, audit and access logs | Not started |
 | 38 | Log levels | 1 | Rules for each level, and changing a level while running | Not started |
-| 39 | Logging objects | 1 | Objects logged with private fields masked | Not started |
+| 39 | Logging objects | 1 | [Masking](../common/src/main/java/com/farmsight/common/logging/SensitiveData.java) of private values in every log line | In progress |
 | 40 | Log rotation and retention | 6 | Rotation and retention settings | Not started |
-| 41 | Structured logging | 1 | Logs in JSON format | Not started |
-| 42 | Logging frameworks and libraries | 1 | SLF4J and Logback | Not started |
-| 43 | Asynchronous logging | 1 | Async log writer | Not started |
+| 41 | Structured logging | 1 | [One JSON object per line](../common/src/main/resources/logback-spring.xml) with service name and request ID | In progress |
+| 42 | Logging frameworks and libraries | 1 | SLF4J and Logback, [set up once](../common/src/main/resources/logback-spring.xml) for all services | In progress |
+| 43 | Asynchronous logging | 1 | [Async log writer](../common/src/main/resources/logback-spring.xml) that never drops a line | In progress |
 | 44 | Distributed logging | 6 | One request ID searched across REST and Kafka | Not started |
 
 ## Operating system
@@ -83,6 +83,6 @@ FarmSight is also a learning project. This page lists its 51 goals and links eac
 | # | Goal | Phase | Evidence | Status |
 |---|---|---|---|---|
 | 48 | Test-driven development | 2 | Money rules written test first, visible in the commit history | Not started |
-| 49 | Testing asynchronous and multi-threaded code | 3 | Simultaneous withdrawals and Kafka consumer tests | Not started |
+| 49 | Testing asynchronous and multi-threaded code | 3 | [Same event in eight threads](../common/src/test/java/com/farmsight/common/idempotency/ProcessedEventsIT.java), then simultaneous withdrawals | In progress |
 | 50 | Code coverage and metrics | 1 | 80% coverage check for each service | Not started |
 | 51 | Continuous integration and test automation | 1 | Every test runs in the pipeline | Not started |

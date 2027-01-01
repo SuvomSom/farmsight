@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Used by every service: one JSON object per line, written to the console by a separate thread. -->
+<configuration>
+  <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+  <property name="CONSOLE_LOG_STRUCTURED_FORMAT" value="ecs"/>
+  <property name="CONSOLE_LOG_CHARSET" value="UTF-8"/>
+  <include resource="org/springframework/boot/logging/logback/structured-console-appender.xml"/>
+
+  <appender name="ASYNC" class="ch.qos.logback.classic.AsyncAppender">
+    <queueSize>1024</queueSize>
+    <!-- 0 = never drop a line. If the queue is full, the program waits instead. -->
+    <discardingThreshold>0</discardingThreshold>
+    <!-- On shutdown, wait up to 5 seconds for the lines still in the queue. -->
+    <maxFlushTime>5000</maxFlushTime>
+    <appender-ref ref="CONSOLE"/>
+  </appender>
+
+  <root level="INFO">
+    <appender-ref ref="ASYNC"/>
+  </root>
+</configuration>

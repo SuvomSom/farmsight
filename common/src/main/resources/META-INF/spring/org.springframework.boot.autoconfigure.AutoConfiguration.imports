@@ -1,0 +1,2 @@
+com.farmsight.common.config.MessagingAutoConfiguration
+com.farmsight.common.config.WebAutoConfiguration
