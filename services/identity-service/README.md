@@ -40,6 +40,20 @@ sign-up --> PENDING --approve--> ACTIVE --block----> BLOCKED
 - Nobody can apply to be a Super Admin. The form and the database both refuse it.
 - The last active Super Admin can't be blocked or given another role. The rows are locked first, so this holds even when two of them block each other at the same moment.
 
+## The first Super Admin
+
+Someone has to approve the first user. When the service starts and there is no Super Admin, it creates one:
+
+| | |
+|---|---|
+| Username | `superadmin` |
+| Password | `SUPER_ADMIN_PASSWORD` in `.env`, a random value made by `deploy/scripts/init-env.sh` |
+| Email | `superadmin@farmsight.example`, which is not a real address |
+
+- Later starts change nothing, even if the value in `.env` changes.
+- After the first sign-in, change the email to a real one. Until then, reset codes for this account reach only the test mailbox.
+- Without the password in the settings, nobody is created and the log shows a warning.
+
 ## Tokens
 
 - A token is signed with a private key that only this service has. The other services use the public key, which can check a token but can't make one.
@@ -57,4 +71,4 @@ sign-up --> PENDING --approve--> ACTIVE --block----> BLOCKED
 ## Not here yet
 
 - Nothing limits how often someone can try to sign in. The gateway will.
-- The first Super Admin is created during setup, in the next step.
+- There is no screen or address for changing a password one still knows. Use the reset code.

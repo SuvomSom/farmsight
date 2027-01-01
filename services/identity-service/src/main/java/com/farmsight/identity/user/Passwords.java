@@ -33,7 +33,7 @@ public class Passwords {
     return encoder.encode(password);
   }
 
-  static Optional<String> problemWith(String password, String username) {
+  public static Optional<String> problemWith(String password, String username) {
     if (password.length() < SHORTEST) {
       return Optional.of("Use at least " + SHORTEST + " characters.");
     }

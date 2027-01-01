@@ -54,6 +54,11 @@ farmsight:
     private-key: ${TOKEN_PRIVATE_KEY:file:secrets/token-private.pem}
     lifetime: 15m
     longest-session: 12h
+  # Creates the first Super Admin while there is none. Without a password nobody is created.
+  super-admin:
+    username: ${SUPER_ADMIN_USERNAME:superadmin}
+    email: ${SUPER_ADMIN_EMAIL:superadmin@farmsight.example}
+    password: ${SUPER_ADMIN_PASSWORD:}
   photos:
     directory: ${PHOTO_DIRECTORY:local-data/profile-photos}
   mail:
