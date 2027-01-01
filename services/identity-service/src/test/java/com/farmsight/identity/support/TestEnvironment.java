@@ -41,16 +41,17 @@ public class TestEnvironment {
   @Bean
   DynamicPropertyRegistrar settings(GenericContainer<?> mailpit) throws IOException {
     var folder = Files.createTempDirectory("identity-test");
+    var key = writeKey(folder, newKeyPair()).toUri().toString();
     return registry -> {
       registry.add("spring.mail.host", mailpit::getHost);
       registry.add("spring.mail.port", () -> mailpit.getMappedPort(1025));
       registry.add("spring.mail.username", () -> "");
-      registry.add("farmsight.token.private-key", () -> writeKey(folder, newKeyPair()).toUri());
-      registry.add("farmsight.photos.directory", () -> folder.resolve("photos"));
+      registry.add("farmsight.token.private-key", () -> key);
+      registry.add("farmsight.photos.directory", () -> folder.resolve("photos").toString());
     };
   }
 
-  public static KeyPair newKeyPair() {
+  private static KeyPair newKeyPair() {
     try {
       var generator = KeyPairGenerator.getInstance("RSA");
       generator.initialize(2048);

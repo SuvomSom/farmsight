@@ -4,15 +4,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.farmsight.identity.support.ApiTest;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 class SignInIT extends ApiTest {
+
+  @Autowired private JwtEncoder encoder;
 
   @Test
   void theTokenSaysWhoAndWhichRoleAndNothingPrivate() {
@@ -84,6 +92,16 @@ class SignInIT extends ApiTest {
   }
 
   @Test
+  void anExpiredTokenIsRefused() {
+    var id = createUser("rahim", "STAFF", "ACTIVE");
+
+    get(tokenThatEnds(id, Instant.now().plusSeconds(60)), "/users/me").expectStatus().isOk();
+    get(tokenThatEnds(id, Instant.now().minusSeconds(300)), "/users/me")
+        .expectStatus()
+        .isUnauthorized();
+  }
+
+  @Test
   void aTokenCanBeRenewedButTheTimeOfSignInStays() {
     var first = tokenFor("rahim", "STAFF");
 
@@ -113,6 +131,20 @@ class SignInIT extends ApiTest {
     get(null, "/actuator/env").expectStatus().isUnauthorized();
     get(token, "/actuator/env").expectStatus().isForbidden();
     get(token, "/anything-else").expectStatus().isForbidden();
+  }
+
+  /** Signed with the right key, so only the time can be wrong. */
+  private String tokenThatEnds(UUID userId, Instant end) {
+    var claims =
+        JwtClaimsSet.builder()
+            .issuer("farmsight-identity")
+            .subject(userId.toString())
+            .issuedAt(end.minusSeconds(900))
+            .expiresAt(end)
+            .claim("auth_time", end.minusSeconds(900).getEpochSecond())
+            .claim("password_version", 1)
+            .build();
+    return encoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
   }
 
   private String refusedSignIn(String username, String password) {

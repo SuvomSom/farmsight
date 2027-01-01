@@ -122,11 +122,15 @@ public abstract class ApiTest {
         .orElse(null);
   }
 
-  /** Starts every action at the same moment, each in its own thread. */
   @SafeVarargs
   protected static <T> List<T> simultaneously(Callable<T>... actions) throws Exception {
-    var start = new CyclicBarrier(actions.length);
-    try (var threads = Executors.newFixedThreadPool(actions.length)) {
+    return simultaneously(List.of(actions));
+  }
+
+  /** Starts every action at the same moment, each in its own thread. */
+  protected static <T> List<T> simultaneously(List<Callable<T>> actions) throws Exception {
+    var start = new CyclicBarrier(actions.size());
+    try (var threads = Executors.newFixedThreadPool(actions.size())) {
       var running = new ArrayList<Future<T>>();
       for (var action : actions) {
         running.add(
