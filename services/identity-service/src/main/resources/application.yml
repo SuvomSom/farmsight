@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: identity-service
+  datasource:
+    url: ${IDENTITY_DB_URL:jdbc:postgresql://localhost:5433/identity}
+    username: identity
+    password: ${IDENTITY_DB_PASSWORD:}
+  # Without settings, emails go to the local test mailbox (Mailpit), which never delivers them.
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: ${MAIL_TLS_REQUIRED:false}
+      # Java mail waits forever by default.
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+  # The queue for reset emails. A limit keeps a flood of requests from filling the memory.
+  task:
+    execution:
+      pool:
+        core-size: 2
+        max-size: 2
+        queue-capacity: 100
+      shutdown:
+        await-termination: true
+        await-termination-period: 10s
+
+server:
+  port: ${IDENTITY_PORT:8081}
+  tomcat:
+    # Read the rest of a photo that is too large, so the browser gets the error message.
+    max-swallow-size: 10MB
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    # The service still works when the mail server is down.
+    mail:
+      enabled: false
+
+farmsight:
+  token:
+    private-key: ${TOKEN_PRIVATE_KEY:file:secrets/token-private.pem}
+    lifetime: 15m
+    longest-session: 12h
+  photos:
+    directory: ${PHOTO_DIRECTORY:local-data/profile-photos}
+  mail:
+    from: ${MAIL_FROM:no-reply@farmsight.example}

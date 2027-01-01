@@ -21,6 +21,7 @@
 
   <modules>
     <module>common</module>
+    <module>services/identity-service</module>
   </modules>
 
   <properties>
@@ -30,6 +31,8 @@
     <spotless.version>3.12.0</spotless.version>
     <google-java-format.version>2.0.0</google-java-format.version>
     <coverage.minimum>0.80</coverage.minimum>
+    <!-- "spring-boot:run" also visits the modules that can't run. Only a service turns this off. -->
+    <spring-boot.run.skip>true</spring-boot.run.skip>
   </properties>
 
   <dependencyManagement>

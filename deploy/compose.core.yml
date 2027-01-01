@@ -93,6 +93,21 @@ services:
     restart: unless-stopped
     logging: *logging
 
+  # A test mailbox. It catches every email and delivers none. Read them at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_MAX_MESSAGES: 200
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    cpus: 0.5
+    mem_limit: 128m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    logging: *logging
+
 volumes:
   postgres-data:
   kafka-data:

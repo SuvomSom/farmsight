@@ -1,0 +1,4 @@
+# For running on this PC without a container. Tests don't use this profile, so they never read .env.
+spring:
+  config:
+    import: "optional:file:.env[.properties]"
