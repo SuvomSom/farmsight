@@ -19,4 +19,12 @@ public class Farms {
         .query(UUID.class)
         .single();
   }
+
+  /** Until the transaction ends, others who want this lock must wait. */
+  public void lock(UUID farmId) {
+    jdbc.sql("SELECT id FROM farms WHERE id = :id FOR UPDATE")
+        .param("id", farmId)
+        .query(UUID.class)
+        .single();
+  }
 }

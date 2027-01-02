@@ -113,6 +113,33 @@ public class Users {
             .single());
   }
 
+  public boolean hasSuperAdmin(UUID farmId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM users WHERE farm_id = :farmId AND role = 'SUPER_ADMIN')")
+        .param("farmId", farmId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  /** Nobody requested or approved this account, so those columns stay empty. */
+  public User addSuperAdmin(UUID farmId, String username, String email, String passwordHash) {
+    return jdbc.sql(
+            """
+            INSERT INTO users (id, farm_id, username, full_name, email, phone, password_hash,
+                               role, status)
+            VALUES (:id, :farmId, :username, 'Super Admin', :email, '', :passwordHash,
+                    'SUPER_ADMIN', 'ACTIVE')
+            RETURNING *
+            """)
+        .param("id", UUID.randomUUID())
+        .param("farmId", farmId)
+        .param("username", normalize(username))
+        .param("email", normalize(email))
+        .param("passwordHash", passwordHash)
+        .query(User.class)
+        .single();
+  }
+
   public User updateProfile(UUID id, String fullName, String email, String phone) {
     return refusingTakenNames(() ->
         jdbc.sql(
