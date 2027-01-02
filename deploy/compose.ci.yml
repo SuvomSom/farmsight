@@ -1,0 +1,193 @@
+# The CI group: what checks the code and keeps the finished images.
+# Start: sh deploy/scripts/start-ci.sh
+
+name: farmsight-ci
+
+x-service: &service
+  security_opt: ["no-new-privileges:true"]
+  # This group needs much memory, so it starts only when asked and not with Docker.
+  restart: "on-failure:3"
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  # The controller: screens, settings and schedules. It runs no builds and can't reach Docker.
+  jenkins:
+    <<: *service
+    build: ./jenkins/controller
+    image: farmsight/jenkins:local
+    environment:
+      CASC_JENKINS_CONFIG: /run/jenkins-config/jenkins.yml
+      JAVA_OPTS: >-
+        -Xmx768m
+        -Djenkins.install.runSetupWizard=false
+        -Dorg.apache.commons.jelly.tags.fmt.timeZone=Asia/Dhaka
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?run deploy/scripts/init-env.sh first}
+      REGISTRY_PASSWORD: ${REGISTRY_PASSWORD:?run deploy/scripts/init-env.sh first}
+    secrets: [jenkins-agent-key, sonar-token]
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - ./jenkins/jenkins.yml:/run/jenkins-config/jenkins.yml:ro
+      - ./jenkins/jobs:/run/jenkins-config/jobs:ro
+    ports:
+      # This PC only. 8085, because the gateway has 8080.
+      - "127.0.0.1:8085:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:8080/login"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+    cpus: 2
+    mem_limit: 1536m
+    cap_drop: [ALL]
+    stop_grace_period: 30s
+
+  # Runs the builds. Whoever controls Docker's socket controls Docker on this PC, so only this
+  # container gets it, and only code from our own repository may run here.
+  agent:
+    <<: *service
+    build: ./jenkins/agent
+    image: farmsight/jenkins-agent:local
+    environment:
+      # Testcontainers starts containers beside this one, and reaches them through the PC.
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+    secrets: [jenkins-agent-key.pub]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Downloaded libraries stay here, so only the first build waits for them.
+      - agent-home:/home/jenkins
+      - agent-workspace:/home/jenkins/agent
+    tmpfs:
+      # Without these, Docker creates an unnamed volume for each.
+      - /tmp:exec
+      - /run
+      - /var/run
+      - /home/jenkins/.jenkins:uid=1000,gid=1000
+    healthcheck:
+      test: ["CMD", "bash", "-c", "< /dev/tcp/127.0.0.1/22"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 1s
+    cpus: 4
+    mem_limit: 5g
+
+  sonarqube:
+    <<: *service
+    image: sonarqube:26.12.0.136340-community
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonar-db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: ${SONAR_DB_PASSWORD:?run deploy/scripts/init-env.sh first}
+      SONAR_WEB_JAVAOPTS: -Xmx512m
+      SONAR_CE_JAVAOPTS: -Xmx512m
+      SONAR_SEARCH_JAVAOPTS: -Xms512m -Xmx512m
+      SONAR_TELEMETRY_ENABLE: "false"
+    volumes:
+      - sonar-data:/opt/sonarqube/data
+      - sonar-extensions:/opt/sonarqube/extensions
+      - sonar-logs:/opt/sonarqube/logs
+    tmpfs:
+      - /opt/sonarqube/temp:uid=1000,exec
+    ports:
+      - "127.0.0.1:9000:9000"
+    depends_on:
+      sonar-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9000/api/system/status | grep -q '\"status\":\"UP\"'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 240s
+      start_interval: 3s
+    cpus: 2
+    mem_limit: 3g
+    cap_drop: [ALL]
+    stop_grace_period: 60s
+
+  # SonarQube can also keep its data in a file, but warns that this is only for trying it out.
+  sonar-db:
+    <<: *service
+    image: postgres:18.7-alpine3.25
+    environment:
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: ${SONAR_DB_PASSWORD:?run deploy/scripts/init-env.sh first}
+    volumes:
+      - sonar-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "sonar"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+      start_interval: 1s
+    cpus: 1
+    mem_limit: 512m
+    stop_grace_period: 30s
+
+  # Keeps the images that passed every gate.
+  registry:
+    <<: *service
+    image: registry:3.1.5
+    environment:
+      OTEL_TRACES_EXPORTER: none
+      REGISTRY_LOG_LEVEL: info
+      REGISTRY_AUTH_HTPASSWD_REALM: FarmSight registry
+      REGISTRY_AUTH_HTPASSWD_PATH: /auth/htpasswd
+    volumes:
+      - registry-data:/var/lib/registry
+      - registry-auth:/auth:ro
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      registry-password:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 1s
+    cpus: 1
+    mem_limit: 256m
+    cap_drop: [ALL]
+
+  # Writes the registry's password file and stops. The registry reads only bcrypt hashes.
+  registry-password:
+    <<: *service
+    image: httpd:2.4.72-alpine3.25
+    environment:
+      REGISTRY_PASSWORD: ${REGISTRY_PASSWORD:?run deploy/scripts/init-env.sh first}
+    command: ["sh", "-c", "printenv REGISTRY_PASSWORD | htpasswd -niB farmsight > /auth/htpasswd"]
+    volumes:
+      - registry-auth:/auth
+    mem_limit: 64m
+    cap_drop: [ALL]
+
+secrets:
+  # Made by init-env.sh and start-ci.sh. Git ignores this folder.
+  jenkins-agent-key:
+    file: ../secrets/jenkins-agent-key
+  jenkins-agent-key.pub:
+    file: ../secrets/jenkins-agent-key.pub
+  sonar-token:
+    file: ../secrets/sonar-token
+
+volumes:
+  jenkins-home:
+  agent-home:
+  agent-workspace:
+  sonar-data:
+  sonar-extensions:
+  sonar-logs:
+  sonar-db-data:
+  registry-data:
+  registry-auth:
