@@ -30,6 +30,11 @@ public class Passwords {
         .ifPresent(problem -> {
           throw ApiException.invalidField(field, problem);
         });
+    return hash(password);
+  }
+
+  /** For a password from the settings, which was checked when the service started. */
+  public String hash(String password) {
     return encoder.encode(password);
   }
 

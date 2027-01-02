@@ -10,7 +10,7 @@ spring:
             - id: identity
               uri: ${farmsight.identity-url}
               predicates:
-                - Path=/auth/**,/users/**
+                - Path=/auth/**,/users/**,/demo/**
   http:
     clients:
       # A service that hangs must not hold the caller forever, which is the default.

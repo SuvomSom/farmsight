@@ -2,6 +2,9 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Otherwise "next dev" writes a file with instructions for AI tools, AGENTS.md, into this folder.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {

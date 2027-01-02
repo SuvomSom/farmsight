@@ -43,6 +43,7 @@ The browser never calls the gateway and never sees the token.
 - **Request ID.** `proxy.ts` gives each request a new ID, which every service behind it logs.
 - **Visitor's address.** `X-Forwarded-For` is passed on, because the gateway limits sign-ins by address.
 - **Errors.** The services send a `code`, a sentence, and the fields that are wrong. The form shows them and keeps what was typed, except passwords.
+- **Demo mode.** The users screen asks the gateway for `/demo`. Only if that address exists, it shows the button that resets the sample data.
 - **Photos.** The browser makes a photo at most 512 pixels wide or high before sending it. That also removes the place where it was taken.
 
 ## Folders

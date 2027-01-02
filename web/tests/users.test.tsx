@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 import { decideAboutUser } from '@/app/(app)/actions';
+import { SampleData } from '@/app/(app)/users/sample-data';
 import { UserList } from '@/app/(app)/users/user-list';
 import UsersPage from '@/app/(app)/users/page';
 import { signedIn } from './support/browser';
@@ -9,6 +10,9 @@ import { gatewayAnswers, problem } from './support/gateway';
 import { ADMIN, KARIM, RAHIM, SALMA } from './support/people';
 
 const PEOPLE = [SALMA, KARIM, RAHIM];
+
+/** What the services say when demo mode is off. */
+const NO_DEMO = problem('', 'Not found');
 
 function names() {
   return screen
@@ -18,12 +22,13 @@ function names() {
 
 test('the page loads every user for a Super Admin', async () => {
   signedIn();
-  const sent = gatewayAnswers([200, ADMIN], [200, PEOPLE]);
+  const sent = gatewayAnswers([200, ADMIN], [200, PEOPLE], [404, NO_DEMO]);
 
   render(await UsersPage());
 
-  expect(sent.map(({ path }) => path)).toEqual(['/users/me', '/users']);
+  expect(sent.map(({ path }) => path)).toEqual(['/users/me', '/users', '/demo']);
   expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  expect(screen.queryByRole('button', { name: 'Reset sample data' })).not.toBeInTheDocument();
 });
 
 test('for every other role the page does not exist', async () => {
@@ -32,6 +37,50 @@ test('for every other role the page does not exist', async () => {
 
   await expect(UsersPage()).rejects.toThrow('not found');
   expect(sent).toHaveLength(1);
+});
+
+test('in demo mode a Super Admin can reset the sample data, after a question', async () => {
+  signedIn();
+  const sent = gatewayAnswers([200, ADMIN], [200, PEOPLE], [204], [204]);
+  const ask = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+  render(await UsersPage());
+  const reset = screen.getByRole('button', { name: 'Reset sample data' });
+
+  await userEvent.click(reset);
+  expect(ask).toHaveBeenCalledWith(
+    "Delete every account that is not a sample? This can't be undone.",
+  );
+  expect(sent).toHaveLength(3);
+
+  await userEvent.click(reset);
+  expect(await screen.findByText('The sample data is back.')).toBeVisible();
+  expect(sent[3]).toMatchObject({ path: '/demo/reset', method: 'POST' });
+});
+
+test('after a reset, the result of an earlier decision is gone', async () => {
+  signedIn();
+  gatewayAnswers([200, ADMIN], [200, PEOPLE], [204], [200, { ...SALMA, status: 'BLOCKED' }], [204]);
+  vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
+  render(await UsersPage());
+  await userEvent.click(screen.getByRole('button', { name: 'Block Salma Begum' }));
+  expect(await screen.findByText('Salma Begum can no longer sign in.')).toBeVisible();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Reset sample data' }));
+
+  expect(await screen.findByText('The sample data is back.')).toBeVisible();
+  expect(screen.queryByText('Salma Begum can no longer sign in.')).not.toBeInTheDocument();
+});
+
+test('a reset that fails is not reported as done', async () => {
+  signedIn();
+  gatewayAnswers([503, problem('SERVICE_UNAVAILABLE', 'Please try again in a minute.')]);
+  vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
+  render(<SampleData onReset={vi.fn()} />);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Reset sample data' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Please try again in a minute.');
+  expect(screen.queryByText('The sample data is back.')).not.toBeInTheDocument();
 });
 
 test('people who wait come first, and the list can be filtered', async () => {
