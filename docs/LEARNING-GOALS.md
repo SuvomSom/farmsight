@@ -83,6 +83,6 @@ FarmSight is also a learning project. This page lists its 51 goals and links eac
 | # | Goal | Phase | Evidence | Status |
 |---|---|---|---|---|
 | 48 | Test-driven development | 2 | Money rules written test first, visible in the commit history | Not started |
-| 49 | Testing asynchronous and multi-threaded code | 3 | [Same event in eight threads](../common/src/test/java/com/farmsight/common/idempotency/ProcessedEventsIT.java), [two Super Admins blocking each other](../services/identity-service/src/test/java/com/farmsight/identity/approval/ApprovalIT.java), then simultaneous withdrawals | In progress |
+| 49 | Testing asynchronous and multi-threaded code | 3 | [Same event in eight threads](../common/src/test/java/com/farmsight/common/idempotency/ProcessedEventsIT.java), [two Super Admins blocking each other](../services/identity-service/src/test/java/com/farmsight/identity/approval/ApprovalIT.java), [eight requests that share one answer](../services/gateway-service/src/test/java/com/farmsight/gateway/security/TokenCheckTest.java), then simultaneous withdrawals | In progress |
 | 50 | Code coverage and metrics | 1 | 80% coverage check for each service | Not started |
 | 51 | Continuous integration and test automation | 1 | Every test runs in the pipeline | Not started |

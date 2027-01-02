@@ -59,7 +59,7 @@ Someone has to approve the first user. When the service starts and there is no S
 - A token is signed with a private key that only this service has. The other services use the public key, which can check a token but can't make one.
 - It works for 15 minutes. The web app renews it while the user is active, up to 12 hours after sign-in.
 - It holds the user ID, farm ID and role, and nothing private.
-- This service looks the user up on every request, so blocking, a new role or a new password work here at once. **Another service that only checks the signature would notice up to 15 minutes later.**
+- This service looks the user up on every request, so blocking, a new role or a new password work here at once. The [gateway](../gateway-service/README.md) asks this service, and stops the user everywhere within 30 seconds.
 
 ## Passwords and codes
 
@@ -70,5 +70,5 @@ Someone has to approve the first user. When the service starts and there is no S
 
 ## Not here yet
 
-- Nothing limits how often someone can try to sign in. The gateway will.
+- This service does not limit how often someone can try to sign in. The [gateway](../gateway-service/README.md) does.
 - There is no screen or address for changing a password one still knows. Use the reset code.

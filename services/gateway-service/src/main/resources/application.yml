@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          # Each service gets its line here when it exists. Other addresses answer "not found".
+          routes:
+            - id: identity
+              uri: ${farmsight.identity-url}
+              predicates:
+                - Path=/auth/**,/users/**
+  http:
+    clients:
+      # A service that hangs must not hold the caller forever, which is the default.
+      connect-timeout: 2s
+      read-timeout: 10s
+
+server:
+  port: ${GATEWAY_PORT:8080}
+  # The web app reports the visitor's address in X-Forwarded-For. It is believed only when it comes
+  # from a private network, and the last public address in it counts, so a visitor can't invent one.
+  forward-headers-strategy: native
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+farmsight:
+  identity-url: ${IDENTITY_URL:http://localhost:8081}
+  token:
+    public-key: ${TOKEN_PUBLIC_KEY:file:secrets/token-public.pem}
+    # How long a blocked user can still get through. Shorter means more questions to identity.
+    remember-answer: 30s
+  rate-limit:
+    # Each minute, from one network address: sign-in, sign-up and password reset together.
+    forms: 10
+    # Each minute, for one signed-in user.
+    requests: 300

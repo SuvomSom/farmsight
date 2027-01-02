@@ -6,8 +6,8 @@ import org.springframework.core.io.Resource;
 
 /**
  * @param privateKey the file with the key that signs tokens
- * @param lifetime how long a token works. Other services don't ask whether a user was blocked, so
- *     this is also the longest time a blocked user could still reach them
+ * @param lifetime how long a token works. The gateway asks this service whether the user is still
+ *     active, so a blocked user is stopped sooner
  * @param longestSession after this, the user must type the password again
  */
 @ConfigurationProperties("farmsight.token")
