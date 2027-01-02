@@ -1,0 +1,8 @@
+# What we use. The plugins that these need are installed with them, in their newest versions.
+configuration-as-code:2166.v72b_0b_61a_8482
+credentials-binding:728.v902a_273b_8947
+git:5.12.0
+job-dsl:3775.vcb_e6f48888f3
+pipeline-graph-view:1053.v9df19e6ceed2
+ssh-slaves:3.1097.v868116049892
+workflow-aggregator:608.v67378e9d3db_1
