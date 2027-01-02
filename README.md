@@ -4,7 +4,7 @@ A livestock farm management system. It keeps the farm's records and money in ord
 
 **Status: under construction.** The project skeleton and quality checks come first. Nothing below is finished unless it is ticked.
 
-- [ ] Sign-up with approval, roles and sign-in
+- [x] Sign-up with approval, roles and sign-in
 - [ ] Investors, shares, cash ledger, withdrawals and payouts
 - [ ] Expenses, income, livestock, feed and daily records
 - [ ] What-if simulation with payback time
@@ -46,11 +46,12 @@ Each Java service has its own PostgreSQL database.
 | `common/` | Shared technical code, with no business rules |
 | `contracts/` | One JSON Schema for each Kafka topic |
 | `services/` | The five Java services |
+| `web/` | The screens |
 | `deploy/` | Docker Compose files, pipeline, monitoring and scripts |
 | `labs/` | Programs that are broken on purpose, for practice |
 | `docs/` | Learning goals, notes and guides |
 
-`price-model/` and `web/` are added when their first code is written.
+`price-model/` is added when its first code is written.
 
 ## Build
 
@@ -62,7 +63,7 @@ You need Java 25, and Docker for the integration tests. Maven is downloaded by t
 ./mvnw spotless:apply     # fix the code format
 ```
 
-On Windows, use `mvnw.cmd`.
+On Windows, use `mvnw.cmd`. The screens have their own commands, in [web](web/README.md).
 
 ## Before your first commit
 
