@@ -59,6 +59,10 @@ farmsight:
     username: ${SUPER_ADMIN_USERNAME:superadmin}
     email: ${SUPER_ADMIN_EMAIL:superadmin@farmsight.example}
     password: ${SUPER_ADMIN_PASSWORD:}
+  # Sample users, and a reset that deletes everyone else. Never turn it on for a real farm.
+  demo:
+    enabled: ${DEMO_MODE:false}
+    password: ${SAMPLE_USER_PASSWORD:}
   photos:
     directory: ${PHOTO_DIRECTORY:local-data/profile-photos}
   mail:

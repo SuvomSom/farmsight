@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 @Import(TestEnvironment.class)
 public abstract class ApiTest {
 
-  protected static final String PASSWORD = "correct horse battery";
+  public static final String PASSWORD = "correct horse battery";
 
   private static final String PASSWORD_HASH =
       PasswordEncoderFactories.createDelegatingPasswordEncoder().encode(PASSWORD);

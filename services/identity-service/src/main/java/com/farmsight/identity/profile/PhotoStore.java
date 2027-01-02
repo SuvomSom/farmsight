@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 /** Keeps photos as files. Their names are made here and never come from the user. */
 @Component
-class PhotoStore {
+public class PhotoStore {
 
   private static final Logger log = LoggerFactory.getLogger(PhotoStore.class);
 
@@ -34,7 +34,7 @@ class PhotoStore {
   }
 
   /** A file that stays behind wastes space but harms nobody, so the request still succeeds. */
-  void delete(String name) {
+  public void delete(String name) {
     try {
       Files.deleteIfExists(directory.resolve(name));
     } catch (IOException e) {

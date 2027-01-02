@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.farmsight.gateway.support.GatewayTest;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -27,6 +29,16 @@ class RoutingTest extends GatewayTest {
     assertThat(received.method()).isEqualTo("POST");
     assertThat(received.path()).isEqualTo("/auth/sign-up?from=phone");
     assertThat(received.body()).asString().isEqualTo("{\"username\":\"rahim\"}");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"/auth/renew", "/users/photo", "/demo/reset"})
+  void everyIdentityAddressHasARoute(String path) {
+    request(HttpMethod.POST, path)
+        .header("Authorization", "Bearer " + tokens.owner())
+        .exchange()
+        .expectStatus()
+        .isOk();
   }
 
   @Test

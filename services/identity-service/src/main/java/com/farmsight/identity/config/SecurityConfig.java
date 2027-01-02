@@ -46,7 +46,7 @@ class SecurityConfig {
                 .permitAll()
                 .requestMatchers("/auth/renew", "/users/me/**")
                 .authenticated()
-                .requestMatchers("/users/**")
+                .requestMatchers("/users/**", "/demo/**")
                 .hasRole(SUPER_ADMIN)
                 // An address that someone forgets to list here stays closed.
                 .anyRequest()
