@@ -1,7 +1,7 @@
 'use client';
 
-import { useActionState, useState, type FormEvent } from 'react';
-import { FormMessage, SubmitButton } from '@/components/form-parts';
+import { useActionState, useState } from 'react';
+import { askFirst, FormMessage, SubmitButton } from '@/components/form-parts';
 import { initials, ROLE_NAMES, STATUS_NAMES, type User, type UserStatus } from '@/lib/users';
 import { decideAboutUser } from '../actions';
 
@@ -96,13 +96,8 @@ type DecisionProps = {
 };
 
 function Decision({ user, decide, decision, label, secondary, question }: DecisionProps) {
-  const ask = (event: FormEvent) => {
-    if (question && !window.confirm(question)) {
-      event.preventDefault();
-    }
-  };
   return (
-    <form action={decide} onSubmit={ask}>
+    <form action={decide} onSubmit={question ? askFirst(question) : undefined}>
       <input type="hidden" name="id" value={user.id} />
       <input type="hidden" name="decision" value={decision} />
       <SubmitButton

@@ -35,6 +35,15 @@ export async function savePhoto(form: FormData): Promise<FormState> {
   return { message: 'Photo saved.' };
 }
 
+export async function resetSampleData(): Promise<FormState> {
+  const { problem } = await callAsUser('/demo/reset', { method: 'POST' });
+  if (problem) {
+    return { problem };
+  }
+  revalidatePath('/users');
+  return { message: 'The sample data is back.' };
+}
+
 /** What a Super Admin can decide about an account, and what the screen says afterwards. */
 const DECISIONS = {
   approve: (user: User) => `${user.fullName} can sign in now as ${ROLE_NAMES[user.role!]}.`,
