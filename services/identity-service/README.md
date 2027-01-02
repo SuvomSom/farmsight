@@ -26,6 +26,8 @@ It answers on `http://localhost:8081`. Emails arrive in the test mailbox at `htt
 | `GET /users?status=PENDING` | List users | Super Admin |
 | `POST /users/{id}/approve`, `reject`, `block`, `unblock` | Decide about an account | Super Admin |
 | `PUT /users/{id}/role` | Give another role | Super Admin |
+| `GET /demo` | Ask whether demo mode is on | Super Admin, in demo mode only |
+| `POST /demo/reset` | Put the sample users back | Super Admin, in demo mode only |
 
 Every other address is closed. An error has a `code` for the screens, such as `ACCOUNT_PENDING`, and a readable `detail`.
 
@@ -53,6 +55,25 @@ Someone has to approve the first user. When the service starts and there is no S
 - Later starts change nothing, even if the value in `.env` changes.
 - After the first sign-in, change the email to a real one. Until then, reset codes for this account reach only the test mailbox.
 - Without the password in the settings, nobody is created and the log shows a warning.
+
+## Demo mode and sample users
+
+With `DEMO_MODE=true` in `.env`, a Super Admin can load invented users, and put them back after each demo. **Never turn it on for a real farm: a reset deletes every other account.**
+
+| Username | Role | Status |
+|---|---|---|
+| `owner` | Owner | Active |
+| `manager` | Manager | Active |
+| `investor1`, `investor2`, `investor3` | Investor | Active |
+| `staff` | Staff | Active |
+| `former-staff` | Staff | Blocked |
+| `applicant1`, `applicant2` | Asked for Investor and Staff | Waiting |
+
+- Load or reset them with `deploy/scripts/reset-sample-data.sh`, or with the button on the "Users and roles" screen.
+- They all have the same password, `SAMPLE_USER_PASSWORD` in `.env`. Without a good one, the service does not start in demo mode.
+- A reset gives the same users with the same IDs every time. It happens completely or not at all.
+- The first Super Admin is kept, with the same password, and becomes an active Super Admin again if someone changed that.
+- Without demo mode, both addresses answer "not found", even to a Super Admin.
 
 ## Tokens
 

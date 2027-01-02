@@ -34,3 +34,15 @@ None of them can be reached from other computers.
 | `prediction` | `PREDICTION_DB_PASSWORD` |
 
 Each login can open only its own database. The databases, logins and passwords are created on the first start only. Changing a password in `.env` later does not change it in PostgreSQL.
+
+## Sample data for a demo
+
+1. Run `sh deploy/scripts/init-env.sh` again if `.env` has no `SAMPLE_USER_PASSWORD`. It keeps every value that exists.
+2. Add `DEMO_MODE=true` to `.env`, and restart identity-service. **Never do this for a real farm.**
+3. With the gateway and identity-service running:
+
+   ```sh
+   sh deploy/scripts/reset-sample-data.sh
+   ```
+
+This **deletes every account** except the first Super Admin, and then adds the [sample users](../services/identity-service/README.md#demo-mode-and-sample-users). Run it again after a demo to start fresh. The script signs in with `SUPER_ADMIN_PASSWORD`. If you changed that password in FarmSight, use the button on "Users and roles" instead.
