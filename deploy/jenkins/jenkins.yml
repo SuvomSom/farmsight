@@ -1,0 +1,75 @@
+# Every Jenkins setting. Jenkins reads this file when it starts, so a change made on its screens is
+# undone by the next start. ${NAME} comes from .env or from a file in /run/secrets.
+
+jenkins:
+  systemMessage: "FarmSight pipeline. Settings are in deploy/jenkins/jenkins.yml. Changes made on these screens are lost."
+  # Builds run on the agent. Here they could read every password and change Jenkins itself.
+  numExecutors: 0
+  mode: EXCLUSIVE
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          name: Admin
+          password: ${JENKINS_ADMIN_PASSWORD}
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  nodes:
+    - permanent:
+        name: agent
+        nodeDescription: Has Java, Node, Docker, Gitleaks and Trivy
+        remoteFS: /home/jenkins/agent
+        # One build at a time. The test containers of two would need too much memory.
+        numExecutors: 1
+        retentionStrategy: always
+        launcher:
+          ssh:
+            host: agent
+            port: 22
+            credentialsId: agent-key
+            javaPath: /opt/java/openjdk/bin/java
+            launchTimeoutSeconds: 10
+            maxNumRetries: 10
+            retryWaitTime: 3
+            # Both containers share a private network on one PC, and the agent gets a new host key
+            # each time it is created.
+            sshHostKeyVerificationStrategy: nonVerifyingKeyVerificationStrategy
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - basicSSHUserPrivateKey:
+              id: agent-key
+              description: Opens the connection to the agent
+              # Only Jenkins itself can use it. Builds can't.
+              scope: SYSTEM
+              username: jenkins
+              privateKeySource:
+                directEntry:
+                  privateKey: ${jenkins-agent-key}
+          - usernamePassword:
+              id: registry
+              description: Private registry, localhost:5000
+              scope: GLOBAL
+              username: farmsight
+              password: ${REGISTRY_PASSWORD}
+          - string:
+              id: sonar-token
+              description: Sends analyses of FarmSight to SonarQube
+              scope: GLOBAL
+              secret: ${sonar-token}
+
+security:
+  # Stops a harmful script that gets into a page. Off by default only for very old plugins.
+  contentSecurityPolicy:
+    enforce: true
+
+unclassified:
+  location:
+    url: http://localhost:8085/
+
+jobs:
+  - file: /run/jenkins-config/jobs/check_tools.groovy

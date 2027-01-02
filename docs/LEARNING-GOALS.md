@@ -34,14 +34,14 @@ FarmSight is also a learning project. This page lists its 51 goals and links eac
 | 17 | Security in application deployment | 1 | Secret scan, image scan, separate database logins | Not started |
 | 18 | Rollback and disaster recovery | 6 | Automatic rollback and a restore drill | Not started |
 | 19 | Best practices for application deployment | 6 | Guides for deploy, rollback and restore | Not started |
-| 20 | Jenkins: basics | 1 | Jenkins in Docker | Not started |
+| 20 | Jenkins: basics | 1 | [Jenkins in Docker](../deploy/compose.ci.yml), with builds on a [separate agent](../deploy/jenkins/agent/Dockerfile) | In progress |
 | 21 | Jenkins: freestyle project | 6 | Nightly backup job | Not started |
 | 22 | Jenkins: pipeline project | 1 | `Jenkinsfile` | Not started |
-| 23 | Jenkins: configuration | 1 | Jenkins settings kept as code | Not started |
+| 23 | Jenkins: configuration | 1 | [Every setting in one file](../deploy/jenkins/jenkins.yml), and [fixed plugin versions](../deploy/jenkins/controller/plugins.txt) | In progress |
 | 24 | Docker: optimizing images | 1 | One small multi-stage Dockerfile for the Java services | Not started |
 | 25 | Docker: security | 1 | Non-root images and an image scan | Not started |
-| 26 | Docker: resource management | 1 | CPU and memory limits, with measurements | Not started |
-| 27 | Docker: custom registries | 1 | Private registry for the project's images | Not started |
+| 26 | Docker: resource management | 1 | CPU and memory limits for the [core](../deploy/compose.core.yml) and [CI](../deploy/compose.ci.yml) groups, then measurements | In progress |
+| 27 | Docker: custom registries | 1 | [Private registry with a password](../deploy/compose.ci.yml), then the project's images | In progress |
 
 ## Debugging techniques
 
@@ -74,7 +74,7 @@ FarmSight is also a learning project. This page lists its 51 goals and links eac
 
 | # | Goal | Phase | Evidence | Status |
 |---|---|---|---|---|
-| 45 | Advanced shell scripting | 1 | Start, stop and health scripts with error handling | Not started |
+| 45 | Advanced shell scripting | 1 | [Start and set up the CI group](../deploy/scripts/start-ci.sh), and check [core](../deploy/scripts/check-core.sh) and [CI](../deploy/scripts/check-ci.sh), with error handling | In progress |
 | 46 | Service and system management | 3 | systemd services and timers in Ubuntu | Not started |
 | 47 | Security and troubleshooting | 3 | Firewall, SSH, permissions and a troubleshooting guide | Not started |
 

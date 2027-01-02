@@ -46,3 +46,32 @@ Each login can open only its own database. The databases, logins and passwords a
    ```
 
 This **deletes every account** except the first Super Admin, and then adds the [sample users](../services/identity-service/README.md#demo-mode-and-sample-users). Run it again after a demo to start fresh. The script signs in with `SUPER_ADMIN_PASSWORD`. If you changed that password in FarmSight, use the button on "Users and roles" instead.
+
+## CI group
+
+`compose.ci.yml` starts what checks the code: Jenkins, SonarQube and a private registry. It uses about 3 GB of memory while idle, and it does not start by itself with Docker.
+
+```sh
+sh deploy/scripts/start-ci.sh       # start, and set up what is missing
+sh deploy/scripts/check-ci.sh       # passwords, settings, and a small Jenkins job
+docker compose --env-file .env -f deploy/compose.ci.yml stop
+```
+
+| | Address on this PC | User | Password in `.env` |
+|---|---|---|---|
+| Jenkins | `http://localhost:8085` | `admin` | `JENKINS_ADMIN_PASSWORD` |
+| SonarQube | `http://localhost:9000` | `admin` | `SONAR_ADMIN_PASSWORD` |
+| Registry | `localhost:5000` | `farmsight` | `REGISTRY_PASSWORD` |
+
+```
+Jenkins (controller) --SSH--> agent --> Docker on this PC: builds and test containers
+  screens, settings            |
+  runs no builds               +--> SonarQube --> its own PostgreSQL
+                               +--> registry
+```
+
+- **Settings are files.** Jenkins reads [jenkins.yml](jenkins/jenkins.yml) and the [jobs](jenkins/jobs/) at each start. After a change, run `docker compose --env-file .env -f deploy/compose.ci.yml restart jenkins`. Changes made on the screens are lost.
+- **Builds run on the agent,** never on the controller, which holds the passwords and the settings.
+- **The agent can control Docker on this PC,** because it builds images and starts test containers. That is as powerful as an administrator account. So only code from our own repository may run there, and never a pull request from a stranger.
+- **SonarQube** uses its built-in quality gate, "Sonar way": new code needs at least 80% coverage, at most 3% duplication and no new problems. By default it skips the first two for changes of fewer than 20 lines. `start-ci.sh` turns that off.
+- **Scanners are pinned by content** in the [agent's Dockerfile](jenkins/agent/Dockerfile), so nobody can replace them behind the same version name.
